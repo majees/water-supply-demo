@@ -537,7 +537,7 @@ schools(){
   return card('', h`${isAdmin()?h`<p>${btn('+ إضافة مدرسة','editSchool','','')}</p>`:''}
   ${table(['المدرسة','الرقم','الولاية','الاحتياج اليومي','المورد الحالي',''], list.map(s=>{const c=activeContract(s.id);return [
     s.name, s.no||'—', place(s), opt(s.need)+' لتر',c?pName(c.supplierId):tag('بلا عقد ساري','serious'),
-    h`<span class="acts">${btn('الملف','viewSchool',s.id)}${isAdmin()?h`${btn('تعديل','editSchool',s.id,'sm alt')}${btn(S.codes['school:'+s.id]?'رقم الدخول':'إنشاء رقم دخول','codeOf','school:'+s.id,'sm alt')}`:''}</span>`]}))}`);
+    h`<span class="acts">${btn('الملف','viewSchool',s.id)}${isAdmin()?h`${btn('تعديل','editSchool',s.id,'sm alt')}${btn(S.codes['school:'+s.id]?'رقم الدخول':'إنشاء رقم دخول','codeOf','school:'+s.id,'sm alt')}${btn('حذف','delSchool',s.id,'sm red')}`:''}</span>`]}))}`);
 },
 
 suppliers(){
@@ -548,7 +548,7 @@ suppliers(){
    <p>تقييم الأداء: ${scoreTag(score(p.id))}</p>
    ${table(['المستند','ينتهي في','الحالة'], p.docs.map(x=>{const n=daysTo(x.expiry);return [x.type+(x.file?' (مرفق)':''),x.expiry,n<0?tag('منتهي','crit'):n<=30?tag('يقترب','warn'):tag('ساري','good')]}))}
    <p class="mut">المدارس المسندة: ${S.contracts.filter(c=>c.supplierId===p.id&&running(c)).map(c=>sName(c.schoolId)).join('، ')||'لا توجد'}</p>
-   <div class="acts">${isAdmin()||kind()==='supplier'?btn('تحديث مستند','addDoc',p.id):''}${isAdmin()?h`${btn('تعديل','editSupplier',p.id,'sm alt')}${btn('رقم الدخول','codeOf','supplier:'+p.id,'sm alt')}`:''}</div>`))}</div>`;
+   <div class="acts">${isAdmin()||kind()==='supplier'?btn('تحديث مستند','addDoc',p.id):''}${isAdmin()?h`${btn('تعديل','editSupplier',p.id,'sm alt')}${btn('رقم الدخول','codeOf','supplier:'+p.id,'sm alt')}${btn('حذف','delSupplier',p.id,'sm red')}`:''}</div>`))}</div>`;
 },
 
 rfqs(){
@@ -724,6 +724,14 @@ function supplierForm(title, p, saveData){
   }, 'حفظ', 'اسم المورد وحده مطلوب، ويمكن إكمال الباقي لاحقاً.', ['name']);
 }
 
+/* نافذة تأكيد الحذف: تعرض ما سيُحذف مع السجل */
+function confirmDelete(title, name, counts, act, id){
+  const linked=counts.filter(([,n])=>n);
+  modal(title, h`<p>سيُحذف <b>${name}</b> نهائياً، ولا يمكن التراجع.</p>
+  ${linked.length?h`<p>ويُحذف معه:</p><ul>${linked.map(([l,n])=>h`<li>${l}: ${n}</li>`)}</ul>`:h`<p class="mut">لا توجد عقود أو عروض مرتبطة.</p>`}
+  <div class="acts">${btn('حذف نهائي',act,id,'red')}${btn('إلغاء','close','','alt')}</div>`);
+}
+
 /* ---------- الإجراءات ---------- */
 const A = {
 primary(){ kind()==='school' ? A.newComplaint() : isAdmin() ? A.newRfq() : kind()==='supplier' ? go('rfqs') : go('complaints') },
@@ -787,6 +795,34 @@ editSupplier(id){
     if(id) Object.assign(by('suppliers',id), data); else S.suppliers.push({id:uid('p'), docs:[], ...data});
     done(id?'تم حفظ المورد':'أُضيف المورد: أنشئ له رقم دخول', (id?'تعديل ':'إضافة ')+data.name);
   });
+},
+/* الحذف نهائي، وتُحذف معه السجلات المرتبطة حتى لا يبقى عقد يشير إلى غير موجود */
+delSchool(id){
+  if(!isAdmin()) return;
+  const of=l=>S[l].filter(x=>x.schoolId===id), k=of('contracts');
+  confirmDelete('حذف مدرسة', sName(id), [['عقود',k.length],['منها عقود سارية',k.filter(running).length],['بلاغات',of('complaints').length],['طلبات عروض أسعار',of('rfqs').length]], 'delSchoolYes', id);
+},
+delSchoolYes(id){
+  if(!isAdmin() || !by('schools',id)) return;
+  const name=sName(id);
+  ['contracts','complaints','rfqs'].forEach(l=>S[l]=S[l].filter(x=>x.schoolId!==id));
+  S.schools=S.schools.filter(s=>s.id!==id); delete S.codes['school:'+id];
+  done('حُذفت المدرسة', 'حذف مدرسة — '+name);
+},
+delSupplier(id){
+  if(!isAdmin()) return;
+  const k=S.contracts.filter(c=>c.supplierId===id);
+  confirmDelete('حذف مورد', pName(id), [['عقود',k.length],['منها عقود سارية',k.filter(running).length],['عروض أسعار',S.rfqs.filter(r=>r.offers.some(o=>o.supplierId===id)).length]], 'delSupplierYes', id);
+},
+delSupplierYes(id){
+  if(!isAdmin() || !by('suppliers',id)) return;
+  const name=pName(id);
+  S.contracts=S.contracts.filter(c=>c.supplierId!==id);
+  S.rfqs.forEach(r=>{ r.offers=r.offers.filter(o=>o.supplierId!==id); r.invited=r.invited.filter(x=>x!==id); if(r.winner===id) r.winner='' });
+  /* البلاغ يخص المدرسة فيبقى، دون ربطه بالمورد المحذوف */
+  S.complaints.forEach(c=>{ if(c.supplierId===id) c.supplierId='' });
+  S.suppliers=S.suppliers.filter(p=>p.id!==id); delete S.codes['supplier:'+id];
+  done('حُذف المورد', 'حذف مورد — '+name);
 },
 /* دخول المورد الجديد: يرى الطلبات المفتوحة فقط ويقدّم عرضه، دون رقم دخول */
 async guest(){
