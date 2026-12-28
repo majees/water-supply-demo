@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>منصة توريد المياه للمدارس</title>
+<link rel="icon" id="fav">
 <meta name="claude:search" content="نموذج أولي عربي لمنصة إدارة توريد المياه للمدارس ببيانات تجريبية. يبدأ بشاشة دخول برقم خاص، ثم يدير المدارس والموردين وعروض الأسعار والعقود والبلاغات والتقارير. لوحة تحكم من اليمين إلى اليسار بقائمة كحلية وبطاقات إحصائية.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap">
@@ -167,11 +168,44 @@ dialog::backdrop{background:#0208179c}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{aside,header,.acts,#toast{display:none!important}body{background:#fff;color:#000}}
+.pane{flex-direction:column;gap:14px}.main{display:flex;flex-direction:column}main{width:100%;flex:1}
+.foot{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;font-size:13px;padding:10px 14px}.main>.foot{border-top:1px solid var(--line);background:var(--card)}
+.link{background:none;border:0;padding:0 2px;min-height:32px;font:inherit;color:var(--brand);text-decoration:underline;cursor:pointer}
+.db h4{margin:14px 0 2px;font-size:15px}details summary{cursor:pointer;color:var(--brand);min-height:32px}
+@media (max-width:860px){.pane{justify-content:flex-start;align-items:center}}
+@media print{.foot{display:none!important}}
+.tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:center;padding:4px 12px;background:var(--card);border-bottom:1px solid var(--line)}
+.tools button{min-width:40px;min-height:36px;padding:0 10px;background:none;color:var(--ink);border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px;cursor:pointer}
+.tools button:hover{background:var(--soft)}.tools button[aria-pressed=true]{background:var(--brand);color:var(--brand-ink)}
+main,.hero,.lbox,dialog>.dh,dialog>.db,.foot,nav,.brand,.out{zoom:var(--z,1)}
+.req{color:var(--crit);margin-inline-start:3px}
+:root[data-contrast=high]{--bg:#000;--card:#000;--ink:#fff;--mut:#fff;--line:#fff;--brand:#ffe600;--brand-ink:#000;--soft:#262626;--head:#141414;--side:#000;--bar:#ffe600;--s1:#6cf;--s2:#ff9a5c;--s3:#3dffb0;--s4:#ffe600;--crit:#ff8a8a;--shadow:none;color-scheme:dark}
+[data-contrast=high] aside{border-inline-end:1px solid #fff}[data-contrast=high] nav button.on{background:#ffe600;color:#000}
+[data-contrast=high] .hero{background:#000}[data-contrast=high] .hero p{color:#fff}[data-contrast=high] .unofficial{background:#ffe600;color:#000}
+[data-contrast=high] th{color:#fff}[data-contrast=high] .btn.red{background:#c53030;color:#fff;border-color:#fff}
+@media print{.tools{display:none!important}}
+.steps{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:8px 0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;border:1px solid var(--line);border-radius:20px;padding:2px 12px;font-size:13px;color:var(--mut)}
+.steps li::before{content:counter(s) ". "}.steps li.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.hit{display:block;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 4px;min-height:44px;font:inherit;color:inherit;cursor:pointer}.hit:hover{background:var(--soft)}
+.doc{direction:rtl;text-align:right}#docEdit{direction:rtl}
+html[dir=ltr] #tip{direction:ltr}
+.brand,aside nav,.out{flex-shrink:0}html[dir=ltr] .brand small{display:none}
+@media (max-width:860px){html[dir=ltr] aside:not(.open){transform:translateX(-100%)}}
 .moe{background:#fff;border-radius:12px;object-fit:contain;flex:none}.moe.side{width:64px;height:64px}.moe.hero-logo{width:150px;height:150px;padding:8px;border-radius:20px}.unofficial{background:#fdeaa7;color:#5c3d00;text-align:center;padding:6px 12px;font-weight:600;font-size:13px}@media (max-width:860px){.moe.hero-logo{width:96px;height:96px}}
 </style>
 </head>
 <body>
 <div class="unofficial">نموذج أولي تجريبي، وليس نظاماً رسمياً معتمداً. كل البيانات افتراضية.</div>
+
+<div class="tools" role="group" aria-label="خيارات العرض">
+  <button type="button" data-act="font" data-id="-1" aria-label="تصغير الخط">A−</button>
+  <button type="button" data-act="font" data-id="0" aria-label="الحجم الافتراضي للخط">A</button>
+  <button type="button" data-act="font" data-id="1" aria-label="تكبير الخط">A+</button>
+  <button type="button" data-act="contrast" id="contrastBtn" aria-pressed="false">تباين عالٍ</button>
+  <button type="button" data-act="search">بحث</button>
+  <button type="button" data-act="lang" id="langBtn" translate="no">English</button>
+</div>
 
 <div class="login" id="login" hidden>
   <section class="hero">
@@ -189,7 +223,7 @@ dialog::backdrop{background:#0208179c}
     <form class="lbox" id="loginForm" autocomplete="off">
       <h2>تسجيل الدخول</h2>
       <div class="mut">أدخل رقم الدخول الخاص بك. تحصل عليه من مدير النظام.</div>
-      <label for="code">رقم الدخول</label>
+      <label for="code"><span>رقم الدخول</span><span class="req" aria-hidden="true">*</span></label>
       <div class="code">
         <input id="code" type="password" inputmode="numeric" maxlength="12" required aria-describedby="loginErr">
         <button type="button" class="btn alt icobtn" id="eye" aria-label="إظهار الرقم أو إخفاؤه" data-icon="eye"></button>
@@ -197,8 +231,10 @@ dialog::backdrop{background:#0208179c}
       <p class="err" id="loginErr" role="alert"></p>
       <button class="btn main">دخول</button>
       <button type="button" class="btn alt" data-act="guest" style="width:100%;min-height:46px;margin-top:10px">مورد جديد؟ قدّم عرض سعر بدون رقم دخول</button>
+      <button type="button" class="btn alt" data-act="track" style="width:100%;min-height:46px;margin-top:10px">تتبع عرض سعر</button>
       <p class="mut" style="margin:16px 0 0;text-align:center">نسخة تجريبية: كل الأسماء والأرقام افتراضية.</p>
     </form>
+    <footer class="foot" data-foot></footer>
   </section>
 </div>
 
@@ -222,12 +258,15 @@ dialog::backdrop{background:#0208179c}
       <div class="pagehead"><div class="t"><h2 id="title"></h2><p id="hello"></p></div><div id="filters" class="filters"></div></div>
       <div id="view"></div>
     </main>
+    <footer class="foot" data-foot></footer>
   </div>
 </div>
 <dialog id="dlg"><div class="dh"><h3 id="dlgT"></h3><button class="btn alt sm" data-act="close">إغلاق</button></div><div class="db" id="dlgB"></div></dialog>
 <div id="toast" role="status"></div>
 
 <script src="config.js"></script>
+<script src="info.js"></script>
+<script src="lang.js"></script>
 <script>
 'use strict';
 /* ---------- أدوات ---------- */
@@ -260,6 +299,7 @@ const ICONS = {
   alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',
   chart:'<path d="M4 4v16h16"/><path d="M8 16v-5M13 16V7M18 16v-8"/>',
   users:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a4 4 0 0 1 0 8M19 15c2 1 3 3 3 6"/>',
+  box:'<path d="M3 4h18v4H3z"/><path d="M5 8v12h14V8M10 12h4"/>',
   gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.500-6 8-6s8 2 8 6"/>',
   logout:'<path d="M10 4H4v16h6"/><path d="M15 8l4 4-4 4M19 12H9"/>',
@@ -277,7 +317,40 @@ const table = (heads, rows, empty='لا توجد سجلات') => rows.length
   : h`<p class="mut">${empty}</p>`;
 const card = (title, body) => h`<section class="card">${title ? h`<h3>${title}</h3>` : ''}${body}</section>`;
 /* النافذة المنبثقة تعلو كل شيء، فيُنقل التنبيه داخلها حتى يظهر */
-function toast(m){ const t=$('toast'), host=$('dlg').open?$('dlg'):document.body; if(t.parentNode!==host) host.append(t); t.textContent=m; t.classList.add('on'); clearTimeout(t._); t._=setTimeout(()=>t.classList.remove('on'),2800) }
+function toast(m, ms=2800){ const t=$('toast'), host=$('dlg').open?$('dlg'):document.body; if(t.parentNode!==host) host.append(t); t.textContent=m; t.classList.add('on'); clearTimeout(t._); t._=setTimeout(()=>t.classList.remove('on'),ms) }
+
+/* ---------- خيارات العرض: حجم الخط والتباين ---------- */
+const SIZES = [0.9, 1, 1.15, 1.3];
+const pref = (k, v) => { try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k, v) }catch(e){ return null } };
+let size = Math.min(SIZES.length-1, Math.max(0, +(pref('water-size') ?? 1) || 0));
+function applyView(){
+  const root=document.documentElement, high = pref('water-contrast')==='high';
+  root.style.setProperty('--z', SIZES[size]);
+  if(high) root.dataset.contrast='high'; else delete root.dataset.contrast;
+  $('contrastBtn').setAttribute('aria-pressed', high);
+}
+applyView();
+/* أيقونة الموقع: شعار الجهة إن وُجد */
+$('fav').href = document.querySelector('img.moe')?.src || '';
+const setTitle = part => document.title = tr(part)+' — '+tr('منصة توريد المياه للمدارس');
+
+/* ---------- الخروج التلقائي عند عدم الاستخدام ---------- */
+const IDLE_MIN = 10, IKEY = 'water-last';
+let lastUse = Date.now(), warned = false;
+function stillHere(){ lastUse = Date.now(); warned = false; try{ sessionStorage.setItem(IKEY, lastUse) }catch(e){} }
+function idleCheck(){
+  if(!role) return;
+  const idle = Date.now()-lastUse;
+  if(idle >= IDLE_MIN*6e4){ A.logout(); $('loginErr').textContent='سُجّل خروجك لعدم الاستخدام. ادخل من جديد.' }
+  else if(idle >= (IDLE_MIN-1)*6e4 && !warned){ warned=true; toast('سيُسجّل خروجك بعد دقيقة لعدم الاستخدام', 60000) }
+}
+/* يُفحص قبل احتساب النشاط، حتى لا تُحيي أول لمسة جلسةً انتهت */
+['pointerdown','keydown','scroll','touchstart','input'].forEach(ev=>addEventListener(ev, ()=>{
+  if(Date.now()-lastUse < 3000) return;
+  idleCheck(); if(warned) $('toast').classList.remove('on'); stillHere();
+}, {capture:true, passive:true}));
+setInterval(idleCheck, 10000);
+addEventListener('visibilitychange', idleCheck);
 
 /* ---------- البيانات التجريبية ---------- */
 const KEY = 'water-demo-v1';
@@ -346,20 +419,27 @@ async function rpc(fn, args={}){
   return res.status===204 ? null : res.json();
 }
 async function pull(){ const r=await rpc('water_load',{p_token:token}); S=r.data; ver=r.version }
+/* تُرجع وعداً بنجاح الحفظ */
 function save(){
-  if(!REMOTE){ try{ localStorage.setItem(KEY, JSON.stringify(S)) }catch(e){ toast('تعذّر الحفظ: مساحة المتصفح ممتلئة أو محظورة') } return }
+  if(!REMOTE){ try{ localStorage.setItem(KEY, JSON.stringify(S)) }catch(e){ toast('تعذّر الحفظ: مساحة المتصفح ممتلئة أو محظورة') } return Promise.resolve(true) }
+  let ok = false;
   queue = queue.then(async()=>{
     const r = await rpc('water_save',{p_token:token, p_data:S, p_version:ver});
-    if(r.conflict){ await pull(); render(); toast('تغيّرت البيانات من جهاز آخر ولم يُحفظ تعديلك. أعد المحاولة.') } else ver=r.version;
+    if(r.conflict){ await pull(); render(); toast('تغيّرت البيانات من جهاز آخر ولم يُحفظ تعديلك. أعد المحاولة.') } else { ver=r.version; ok=true }
   }).catch(e=>{ if(e.message==='session'){ A.logout(); $('loginErr').textContent='انتهت الجلسة. ادخل من جديد.' } else toast('تعذّر الحفظ على الخادم. تحقق من الاتصال.') });
+  return queue.then(()=>ok);
 }
 const uid = p => p + (++S.seq);
 const by = (list, id) => S[list].find(x=>x.id===id);
-const sName = id => by('schools',id)?.name || '—';
+/* المؤرشف يُنقل إلى S.archive فلا يظهر في القوائم ولا الإحصاءات */
+const archived = list => S.archive?.[list] || [];
+const rec = (list, id) => by(list,id) || archived(list).find(x=>x.id===id);
+const gone = (list, id, key) => { const x=archived(list).find(v=>v.id===id); return x ? x[key]+' (مؤرشف)' : '' };
+const sName = id => by('schools',id)?.name || gone('schools',id,'name') || '—';
 /* عرض الحقول الاختيارية الفارغة */
 const opt = n => n===''||n==null ? '—' : num(n);
 const place = s => [s.region,s.wilayat].filter(Boolean).join(' / ') || '—';
-const pName = id => by('suppliers',id)?.name || S.rfqs.flatMap(r=>r.offers).find(o=>o.supplierId===id)?.guest?.name || '—';
+const pName = id => by('suppliers',id)?.name || gone('suppliers',id,'name') || S.rfqs.flatMap(r=>r.offers).find(o=>o.supplierId===id)?.guest?.name || '—';
 /* بيانات عقد افتراضية لموردي التجربة، وتحويل الأسعار المحفوظة قديماً إلى مبالغ شهرية */
 function upgrade(){
   ['p1','p2','p3'].forEach((id,i)=>{ const p=by('suppliers',id); if(p && !p.civil) Object.assign(p,{civil:'0000000'+(i+1),address:'ولاية تجريبية / قرية '+(i+1),bank:'بنك تجريبي',branch:'الفرع الرئيسي',account:'000000000000'+(i+1),benef:'0000100'+(i+1)}) });
@@ -407,7 +487,7 @@ function cleanDoc(html){
 const usesCustom = c => !!c.custom && (c.custom.org||'m')===ORG.id;
 const contractBody = c => usesCustom(c) ? new Raw(cleanDoc(c.custom.html)) : contractAuto(c);
 function contractAuto(c){
-  const s=by('schools',c.schoolId), p=by('suppliers',c.supplierId), f=k=>p[k]||'....................', signed=c.signed||c.start;
+  const s=rec('schools',c.schoolId), p=rec('suppliers',c.supplierId), f=k=>p[k]||'....................', signed=c.signed||c.start;
   const area='بالمديرية العامة للتعليم بمحافظة '+(s.region||'....................');
   const body = h`<p>إنه في يوم ${new Date(signed+'T12:00:00').toLocaleDateString('ar-OM',{weekday:'long'})} الموافق ${dmy(signed)} م تم الاتفاق بين كل من:</p>
   <p>1. طرف أول: ${ORG.name} – دائرة المنشآت التعليمية والخدمات ${area} ويمثلها في توقيع هذا العقد مدير دائرة المنشآت التعليمية والخدمات حسب الصلاحية المالية وفق القرار ${S.decision} م.</p>
@@ -461,11 +541,11 @@ const codeLen = r => REMOTE && r==='admin' ? 10 : 6;
 function newCode(r){ let c; do{ const n=crypto.getRandomValues(new Uint32Array(2)), len=codeLen(r); c = String(10**(len-1) + (n[0]*4096 + (n[1]&4095)) % (9*10**(len-1))) }while(codeTaken(c,r)); return c }
 function show(){
   $('login').hidden = !!role; $('app').hidden = !role;
-  if(role) render(); else { $('code').value=''; $('loginErr').textContent='' }
+  if(role) render(); else { $('code').value=''; $('loginErr').textContent=''; setTitle('تسجيل الدخول') }
 }
-function signIn(r){ role=r; page='dash'; region='all'; try{ sessionStorage.setItem(SKEY,r) }catch(e){} show() }
+function signIn(r){ role=r; page='dash'; region='all'; try{ sessionStorage.setItem(SKEY,r) }catch(e){} stillHere(); show() }
 
-const PAGES = [['dash','الرئيسية','home'],['schools','إدارة المدارس','school'],['suppliers','الموردون والصهاريج','truck'],['rfqs','عروض الأسعار','tag'],['contracts','العقود والتجديدات','file'],['complaints','البلاغات والشكاوى','alert'],['reports','التقارير والإحصائيات','chart'],['users','المستخدمون وأرقام الدخول','users'],['prefs','الإعدادات','gear']];
+const PAGES = [['dash','الرئيسية','home'],['schools','إدارة المدارس','school'],['suppliers','الموردون والصهاريج','truck'],['rfqs','عروض الأسعار','tag'],['contracts','العقود والتجديدات','file'],['complaints','البلاغات والشكاوى','alert'],['reports','التقارير والإحصائيات','chart'],['users','المستخدمون وأرقام الدخول','users'],['archive','الأرشيف','box'],['prefs','الإعدادات','gear']];
 const allowed = () => isAdmin() ? PAGES.map(p=>p[0])
   : kind()==='supervisor' ? S.supervisorPages
   : kind()==='supplier' ? ['dash','suppliers','rfqs','contracts','complaints']
@@ -537,18 +617,18 @@ schools(){
   return card('', h`${isAdmin()?h`<p>${btn('+ إضافة مدرسة','editSchool','','')}</p>`:''}
   ${table(['المدرسة','الرقم','الولاية','الاحتياج اليومي','المورد الحالي',''], list.map(s=>{const c=activeContract(s.id);return [
     s.name, s.no||'—', place(s), opt(s.need)+' لتر',c?pName(c.supplierId):tag('بلا عقد ساري','serious'),
-    h`<span class="acts">${btn('الملف','viewSchool',s.id)}${isAdmin()?h`${btn('تعديل','editSchool',s.id,'sm alt')}${btn(S.codes['school:'+s.id]?'رقم الدخول':'إنشاء رقم دخول','codeOf','school:'+s.id,'sm alt')}${btn('حذف','delSchool',s.id,'sm red')}`:''}</span>`]}))}`);
+    h`<span class="acts">${btn('الملف','viewSchool',s.id)}${isAdmin()?h`${btn('تعديل','editSchool',s.id,'sm alt')}${btn(S.codes['school:'+s.id]?'رقم الدخول':'إنشاء رقم دخول','codeOf','school:'+s.id,'sm alt')}${btn('أرشفة','delSchool',s.id,'sm alt')}`:''}</span>`]}))}`);
 },
 
 suppliers(){
   const list = kind()==='supplier' ? [by('suppliers',me())] : S.suppliers;
-  return h`${isAdmin()?h`<p>${btn('+ إضافة مورد','editSupplier','','')}</p>`:''}<div class="cols">${list.map(p=>card(p.name, h`
+  return h`${isAdmin()?h`<p>${btn('+ إضافة مورد','editSupplier','','')}</p>`:''}<div class="cols">${list.map(p=>h`<div id="sup-${p.id}">${card(p.name, h`
    <p class="mut">${p.phone||'—'} · ${p.address||'—'}<br>صهريج ${p.plate||'—'} · سعة ${opt(p.capacity)} لتر</p>
    ${isAdmin()||kind()==='supplier'?h`<p class="mut">بطاقة ${p.civil||'—'} · سجل ${p.cr||'—'}<br>${p.bank||'—'} / ${p.branch||'—'} · حساب ${p.account||'—'} · مستفيد ${p.benef||'—'}</p>${supComplete(p)?'':h`<p>${tag('بيانات العقد ناقصة','warn')}</p>`}`:''}
    <p>تقييم الأداء: ${scoreTag(score(p.id))}</p>
    ${table(['المستند','ينتهي في','الحالة'], p.docs.map(x=>{const n=daysTo(x.expiry);return [x.type+(x.file?' (مرفق)':''),x.expiry,n<0?tag('منتهي','crit'):n<=30?tag('يقترب','warn'):tag('ساري','good')]}))}
    <p class="mut">المدارس المسندة: ${S.contracts.filter(c=>c.supplierId===p.id&&running(c)).map(c=>sName(c.schoolId)).join('، ')||'لا توجد'}</p>
-   <div class="acts">${isAdmin()||kind()==='supplier'?btn('تحديث مستند','addDoc',p.id):''}${isAdmin()?h`${btn('تعديل','editSupplier',p.id,'sm alt')}${btn('رقم الدخول','codeOf','supplier:'+p.id,'sm alt')}${btn('حذف','delSupplier',p.id,'sm red')}`:''}</div>`))}</div>`;
+   <div class="acts">${isAdmin()||kind()==='supplier'?btn('تحديث مستند','addDoc',p.id):''}${isAdmin()?h`${btn('تعديل','editSupplier',p.id,'sm alt')}${btn('رقم الدخول','codeOf','supplier:'+p.id,'sm alt')}${btn('أرشفة','delSupplier',p.id,'sm alt')}`:''}</div>`)}</div>`)}</div>`;
 },
 
 rfqs(){
@@ -577,7 +657,7 @@ contracts(){
 complaints(){
   const list = [...mine(S.complaints)].sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
   return card('', h`${isStaff()||kind()==='school'?h`<p>${btn('+ بلاغ جديد','newComplaint','','')}</p>`:''}
-  ${table(['التاريخ','المدرسة','المورد','النوع','الأولوية','الحالة',''], list.map(c=>[c.createdAt, sName(c.schoolId), pName(c.supplierId), c.type,
+  ${table(['المرجع','التاريخ','المدرسة','المورد','النوع','الأولوية','الحالة',''], list.map(c=>[refNo(c.id), c.createdAt, sName(c.schoolId), pName(c.supplierId), c.type,
     tag(c.priority, c.priority==='طارئ'?'crit':c.priority==='عاجل'?'serious':''), tag(...C_STATUS[c.status]), btn('المعالجة','viewComplaint',c.id)]))}`);
 },
 
@@ -589,12 +669,20 @@ reports(){
   ${card(REPORTS[report].name, h`<p class="mut">الفترة ${from} إلى ${to} (تُطبّق على البلاغات)</p>${table(heads, rows)}`)}`;
 },
 
+archive(){
+  const schools=archived('schools'), suppliers=archived('suppliers');
+  return h`${card('المدارس المؤرشفة', table(['المدرسة','تاريخ الأرشفة',''], schools.map(s=>[s.name, s.archivedAt, btn('استعادة','restoreSchool',s.id)]), 'لا توجد مدارس مؤرشفة'))}
+  ${card('الموردون المؤرشفون', table(['المورد','تاريخ الأرشفة',''], suppliers.map(p=>[p.name, p.archivedAt, btn('استعادة','restoreSupplier',p.id)]), 'لا يوجد موردون مؤرشفون'))}
+  ${card('العقود المؤرشفة', table(['رقم العقد','المدرسة','المورد','من','إلى',''], archived('contracts').map(c=>[c.no, sName(c.schoolId), pName(c.supplierId), c.start, c.end, btn('عرض / طباعة','viewContract',c.id)]), 'لا توجد عقود مؤرشفة'))}
+  ${card('البلاغات المؤرشفة', table(['المرجع','التاريخ','المدرسة','النوع','الحالة'], archived('complaints').map(c=>[refNo(c.id), c.createdAt, sName(c.schoolId), c.type, tag(...C_STATUS[c.status])]), 'لا توجد بلاغات مؤرشفة'))}`;
+},
+
 users(){
   const sup = S.supervisorPages;
   return h`${card('أرقام الدخول', h`<p class="mut">كل حساب يدخل برقم خاص من 6 خانات تنشئه أنت وترسله لصاحبه.</p>
     ${table(['الحساب','النوع','رقم الدخول',''], accounts().map(r=>[accName(r), TYPE[r.split(':')[0]],
       S.codes[r]?h`<span class="num">${S.codes[r]}</span>`:tag('لم يُنشأ','warn'), btn(S.codes[r]?'تغيير':'إنشاء','codeOf',r)]))}`)}
-  ${card('الأقسام المتاحة للمشرف', h`<div class="acts">${PAGES.filter(p=>!['dash','users','prefs'].includes(p[0])).map(([k,l])=>h`<label><input type="checkbox" data-sup="${k}" ${sup.includes(k)?new Raw('checked'):''}> ${l}</label>`)}</div>`)}
+  ${card('الأقسام المتاحة للمشرف', h`<div class="acts">${PAGES.filter(p=>!['dash','users','prefs','archive'].includes(p[0])).map(([k,l])=>h`<label><input type="checkbox" data-sup="${k}" ${sup.includes(k)?new Raw('checked'):''}> ${l}</label>`)}</div>`)}
   ${card('سجل الإجراءات', table(['الوقت','المستخدم','الإجراء'], S.audit.slice(0,50).map(a=>[a.at,a.user,a.text]),'لم تُسجَّل إجراءات بعد'))}`;
 },
 
@@ -636,7 +724,7 @@ function drawChart(){
   $('chartTable').innerHTML = val(h`<details><summary>عرض كجدول</summary>${table(['التاريخ',...series.map(s=>s.name)], days.map((d,i)=>[d,...series.map(s=>s.v[i])]).filter(r=>r.slice(1).some(Boolean)).reverse(),'لا توجد بلاغات في الفترة')}</details>`);
   const svg = box.firstChild, tip = $('tip'), cross = $('cross');
   svg.onpointermove = svg.onpointerdown = e => {
-    const px = e.clientX - svg.getBoundingClientRect().left;
+    const box0 = svg.getBoundingClientRect(), px = (e.clientX - box0.left) * W / box0.width;
     const i = Math.max(0, Math.min(days.length-1, Math.round((px-L)/((W-L-R)/(days.length-1)))));
     cross.setAttribute('x1',x(i)); cross.setAttribute('x2',x(i)); cross.setAttribute('visibility','visible');
     tip.innerHTML = val(h`<b>${days[i]}</b>${series.map(s=>h`<div>${s.name}: ${s.v[i]}</div>`)}`); tip.hidden = false;
@@ -674,18 +762,59 @@ const closeModal = () => { onSubmit=null; if(dlg.open) dlg.close() };
 /* field: [name, label, type, value, options] — need: أسماء الحقول المطلوبة، وغيرها اختياري */
 function form(title, fields, submit, label='حفظ', intro='', need){
   onSubmit = submit;
-  modal(title, h`${intro?h`<p class="mut">${intro}</p>`:''}<form class="form">${fields.map(([n,l,t='text',v='',o])=>{
+  /* الحقول النصية مطلوبة افتراضياً، والنصوص الطويلة والملفات حين تُذكر في need فقط */
+  const must = (n,t) => t==='select' ? true : t==='checks'||t==='file'||t==='consent' ? false : t==='area' ? !!need?.includes(n) : need ? need.includes(n) : !/note|cr/.test(n);
+  const star = new Raw('<span class="req" aria-hidden="true">*</span>');
+  const cap = (n,l,t) => h`<span><span>${l}</span>${must(n,t)?star:''}</span>`;
+  modal(title, h`${intro?h`<p class="mut">${intro}</p>`:''}${fields.some(([n,,t='text'])=>must(n,t))?h`<p class="mut">${star} <span>حقل مطلوب</span></p>`:''}<form class="form">${fields.map(([n,l,t='text',v='',o])=>{
     const sel = x => new Raw(x?'selected':'');
-    if(t==='select') return h`<label>${l}<select name="${n}" required>${o.map(([k,x])=>h`<option value="${k}" ${sel(k===v)}>${x}</option>`)}</select></label>`;
+    if(t==='select') return h`<label>${cap(n,l,t)}<select name="${n}" required>${o.map(([k,x])=>h`<option value="${k}" ${sel(k===v)}>${x}</option>`)}</select></label>`;
     if(t==='checks') return h`<div class="checks"><span class="mut">${l}</span>${o.map(([k,x])=>h`<label><input type="checkbox" name="${n}" value="${k}" ${new Raw((v||[]).includes(k)?'checked':'')}> ${x}</label>`)}</div>`;
-    if(t==='area') return h`<label class="wide">${l}<textarea name="${n}" rows="3">${v}</textarea></label>`;
+    if(t==='area') return h`<label class="wide">${cap(n,l,t)}<textarea name="${n}" rows="3" ${new Raw(must(n,t)?'required':'')}>${v}</textarea></label>`;
+    if(t==='consent') return h`<div class="checks"><details><summary>إشعار الخصوصية</summary><div>${infoHtml('privacy')}</div></details><label><input type="checkbox" name="${n}" value="yes" ${new Raw((need ? need.includes(n) : true) ? 'required' : '')} ${new Raw(v?'checked':'')}> <span>${l}</span></label></div>`;
     if(t==='file') return h`<label>${l}<input type="file" name="${n}" accept="${o||'application/pdf,image/*'}"></label>`;
-    return h`<label>${l}<input name="${n}" type="${t}" value="${v}" ${new Raw(t==='number'?'step="any" min="0"':'')} ${new Raw((need ? need.includes(n) : !/note|cr/.test(n)) ? 'required' : '')}></label>`;
+    return h`<label>${cap(n,l,t)}<input name="${n}" type="${t}" value="${v}" ${new Raw(t==='number'?'step="any" min="0"':'')} ${new Raw(must(n,t) ? 'required' : '')}></label>`;
   })}<div style="grid-column:1/-1"><button class="btn">${label}</button></div></form>`);
 }
 const readFile = f => new Promise(res=>{ if(!f||!f.size) return res(null); if(f.size>900*1024){ toast('الملف أكبر من 900KB: سيُحفظ اسمه فقط في النسخة التجريبية'); return res({name:f.name,data:''}) } const r=new FileReader(); r.onload=()=>res({name:f.name,data:r.result}); r.onerror=()=>res(null); r.readAsDataURL(f) });
 const opts = list => S[list].map(x=>[x.id,x.name]);
-const done = (msg, log) => { if(log) audit(log); save(); closeModal(); render(); toast(msg) };
+const done = (msg, log) => { if(log) audit(log); const saved=save(); closeModal(); render(); toast(msg); return saved };
+
+/* ---------- الأرقام المرجعية وتتبع العرض ---------- */
+const refNo = id => String(id).toUpperCase();
+const offerStatus = (r,o) => r.status==='awarded' ? (r.winner===o.supplierId?'awarded':'declined') : r.deadline<today()?'review':'open';
+const OFFER_STATUS = {open:['قيد الدراسة، واستقبال العروض مستمر','info'], review:['قيد الدراسة بعد إغلاق استقبال العروض','warn'], awarded:['تم اعتماد عرضك','good'], declined:['اعتُمد عرض آخر','serious'], cancelled:['أُلغي الطلب','crit']};
+function findOffer(ref, phone){
+  const id = ref.toLowerCase();
+  for(const [list, gone] of [[S.rfqs,false],[S.archive?.rfqs||[],true]]) for(const r of list) for(const o of r.offers){
+    if((o.supplierId===id || o.ref===id) && (o.guest?.phone || o.refPhone)===phone) return {status:gone?'cancelled':offerStatus(r,o), school:sName(r.schoolId), at:o.at, price:o.price};
+  }
+  return null;
+}
+
+/* ---------- البحث في الموقع ---------- */
+const norm = s => latin(String(s??'')).toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\u064B-\u0652]/g,'');
+const GROUPS = {page:'صفحة', school:'مدرسة', supplier:'مورد', contract:'عقد', complaint:'بلاغ', info:'دليل ومعلومات'};
+function searchIndex(){
+  const out = [], add = (g, title, sub, extra, act, id) => out.push({g, title, sub, act, id, text:norm([title, tr(String(title)), sub, ...extra].join(' '))});
+  if(role){
+    const can = allowed();
+    PAGES.filter(p=>can.includes(p[0])).forEach(([p])=>add('page', pageTitle(p), '', [], 'go', p));
+    if(can.includes('schools')) (kind()==='school'?[by('schools',me())]:S.schools).forEach(s=>add('school', s.name, place(s), [s.no, s.principal], 'viewSchool', s.id));
+    if(can.includes('suppliers')) (kind()==='supplier'?[by('suppliers',me())]:S.suppliers).forEach(p=>add('supplier', p.name, p.phone||'', [p.cr, p.plate], 'showSupplier', p.id));
+    if(can.includes('contracts')) mine(S.contracts).forEach(c=>add('contract', c.no, sName(c.schoolId)+' · '+pName(c.supplierId), [], 'viewContract', c.id));
+    if(can.includes('complaints')) mine(S.complaints).forEach(c=>add('complaint', refNo(c.id), c.type+' · '+sName(c.schoolId), [c.details, pName(c.supplierId), c.priority, C_STATUS[c.status][0]], 'viewComplaint', c.id));
+  }
+  Object.keys(INFO).forEach(k=>add('info', INFO[k][LANG][0], '', [INFO[k][LANG][1].replace(/<[^>]*>/g,' ')], 'info', k));
+  return out;
+}
+function runSearch(){
+  const words = norm($('q').value).split(/\s+/).filter(Boolean), group = $('qIn').value;
+  if(!words.length && !group){ $('qOut').innerHTML = val(h`<p class="mut">اكتب كلمة أو رقماً مرجعياً.</p>`); return }
+  const hits = searchIndex().filter(x=>(!group || x.g===group) && words.every(w=>x.text.includes(w)));
+  $('qOut').innerHTML = val(h`<p class="mut">النتائج: ${hits.length}</p>${hits.slice(0,30).map(x=>h`<button type="button" class="hit" data-act="${x.act}" data-id="${x.id}">${tag(GROUPS[x.g],'info')} <b>${x.title}</b> <span class="mut">${x.sub}</span></button>`)}`);
+}
+document.addEventListener('input', e=>{ if(e.target.id==='q' || e.target.id==='qIn') runSearch() });
 
 /* ---------- التصدير والطباعة ---------- */
 let downloads = null;
@@ -703,11 +832,11 @@ function printDoc(title, body, heading=true){
   const doc = `<!DOCTYPE html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>${esc(title)}</title><style>@page{size:A4;margin:14mm}body{font:15px/1.9 Tahoma,Arial;margin:0 auto;max-width:760px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:6px;text-align:right}${DOC_CSS}@media print{.doc{font-size:14px;line-height:1.45}.doc::before{width:64px;height:64px}.doc p{margin:5px 0}.doc .c{margin:0}.doc .t{font-size:18px}.doc ol{margin:4px 0}.doc ol li{margin-bottom:1px}.doc .sign{margin-top:14px}.doc .note{margin-top:8px}}</style>${heading?`<h2>${esc(title)}</h2>`:''}${val(body)}</html>`;
   if(hosted) return saveFile(title.replace(/[^\p{L}\p{N}]+/gu,'-')+'.html', doc);
   const f=document.createElement('iframe'); f.style.cssText='position:fixed;width:0;height:0;border:0'; document.body.append(f);
-  f.srcdoc=doc; f.onload=()=>{ f.contentWindow.focus(); f.contentWindow.print(); setTimeout(()=>f.remove(),60000) };
+  f.srcdoc=doc; f.onload=()=>{ if(LANG==='en' && heading){ const d=f.contentDocument; d.documentElement.dir='ltr'; d.title=tr(d.title); translateTree(d.body) } f.contentWindow.focus(); f.contentWindow.print(); setTimeout(()=>f.remove(),60000) };
 }
 /* نموذج بيانات المورد: حقول الطرف الثاني في العقد ثم بيانات الصهريج */
 function supplierForm(title, p, saveData){
-  form(title, [['name','اسم المورد (كما في البطاقة الشخصية)','text',p.name],['civil','رقم البطاقة الشخصية','tel',p.civil],['address','العنوان (الولاية / القرية)','text',p.address],['phone','رقم الهاتف','tel',p.phone],
+  form(title, [['consent','اطّلع المورد على إشعار الخصوصية ووافق (مطلوب عند إدخال رقم البطاقة أو بيانات البنك)','consent',p.consentAt],['name','اسم المورد (كما في البطاقة الشخصية)','text',p.name],['civil','رقم البطاقة الشخصية','tel',p.civil],['address','العنوان (الولاية / القرية)','text',p.address],['phone','رقم الهاتف','tel',p.phone],
     ['bank','البنك','text',p.bank],['branch','الفرع','text',p.branch],['account','رقم الحساب البنكي','tel',p.account],['benef','رقم المستفيد','tel',p.benef],
     ['cr','السجل التجاري (إن وجد)','text',p.cr],['plate','رقم تسجيل الصهريج','text',p.plate],['capacity','سعة الصهريج (لتر)','number',p.capacity]], f=>{
     const d=Object.fromEntries(f);
@@ -720,20 +849,70 @@ function supplierForm(title, p, saveData){
     if(d.account && !/^\d{6,24}$/.test(d.account)) return toast('رقم الحساب البنكي أرقام فقط');
     if(d.benef && !/^\d+$/.test(d.benef)) return toast('رقم المستفيد أرقام فقط');
     d.capacity = d.capacity==='' ? '' : +d.capacity;
+    if(!d.consent && (d.civil||d.bank||d.account||d.benef)) return toast('لا تُحفظ بيانات البطاقة أو البنك دون موافقة المورد');
+    d.consentAt = d.consent ? p.consentAt || today() : '';
+    delete d.consent;
     saveData(d);
   }, 'حفظ', 'اسم المورد وحده مطلوب، ويمكن إكمال الباقي لاحقاً.', ['name']);
 }
 
-/* نافذة تأكيد الحذف: تعرض ما سيُحذف مع السجل */
-function confirmDelete(title, name, counts, act, id){
+/* نافذة تأكيد الأرشفة: تعرض ما سيُؤرشف مع السجل */
+function confirmArchive(title, name, counts, act, id){
   const linked=counts.filter(([,n])=>n);
-  modal(title, h`<p>سيُحذف <b>${name}</b> نهائياً، ولا يمكن التراجع.</p>
-  ${linked.length?h`<p>ويُحذف معه:</p><ul>${linked.map(([l,n])=>h`<li>${l}: ${n}</li>`)}</ul>`:h`<p class="mut">لا توجد عقود أو عروض مرتبطة.</p>`}
-  <div class="acts">${btn('حذف نهائي',act,id,'red')}${btn('إلغاء','close','','alt')}</div>`);
+  modal(title, h`<p>سيُنقل إلى الأرشيف: <b>${name}</b>. ويمكنك استعادته لاحقاً، ويُلغى رقم دخوله.</p>
+  ${linked.length?h`<p>ويُؤرشف معه:</p><ul>${linked.map(([l,n])=>h`<li><span>${l}</span>: ${n}</li>`)}</ul>`:h`<p class="mut">لا توجد عقود أو عروض مرتبطة.</p>`}
+  <div class="acts">${btn('أرشفة',act,id,'')}${btn('إلغاء','close','','alt')}</div>`);
 }
+
+/* ---------- الأرشفة والاستعادة ---------- */
+const arc = () => S.archive ||= {schools:[], suppliers:[], contracts:[], complaints:[], rfqs:[]};
+function moveOut(list, test, why){
+  const a=arc();
+  a[list].push(...S[list].filter(test).map(x=>({...x, with:why})));
+  S[list]=S[list].filter(x=>!test(x));
+}
+function moveBack(list, x){
+  const a=arc(); a[list]=a[list].filter(v=>v.id!==x.id);
+  const {with:_w, archivedAt, held, ...clean}=x;
+  S[list].push(clean);
+}
+/* يعيد ما أُرشف مع السجل، وما يزال طرفه الآخر مؤرشفاً يبقى في الأرشيف تابعاً له */
+function restoreLinked(why){
+  const a=arc();
+  for(const list of ['contracts','complaints','rfqs']) for(const x of a[list].filter(v=>v.with===why)){
+    if(x.schoolId && a.schools.some(s=>s.id===x.schoolId)) x.with='school:'+x.schoolId;
+    else if(list==='contracts' && a.suppliers.some(p=>p.id===x.supplierId)) x.with='supplier:'+x.supplierId;
+    else moveBack(list, x);
+  }
+}
+
+const FOOT = [['guide','دليل الخدمة والأسئلة الشائعة'],['privacy','الخصوصية'],['terms','شروط الاستخدام'],['a11y','النفاذ الرقمي'],['browsers','توافق المتصفحات']];
+document.querySelectorAll('[data-foot]').forEach(e=>e.innerHTML=val(FOOT.map(([k,l])=>h`<button type="button" class="link" data-act="info" data-id="${k}">${l}</button>`)));
+const infoHtml = k => new Raw(INFO[k][LANG][1]);
 
 /* ---------- الإجراءات ---------- */
 const A = {
+info(k){ onSubmit=null; modal(INFO[k][LANG][0], infoHtml(k)) },
+search(){
+  onSubmit=null;
+  modal('ابحث في هذا الموقع', h`<div class="acts"><input id="q" type="search" aria-label="كلمة البحث" placeholder="كلمة أو رقم مرجعي" style="flex:1;min-width:160px">
+    <select id="qIn" aria-label="البحث في"><option value="">الكل</option>${Object.entries(GROUPS).filter(([k])=>role||k==='info').map(([k,l])=>h`<option value="${k}">${l}</option>`)}</select></div><div id="qOut" aria-live="polite"></div>`);
+  runSearch(); $('q').focus();
+},
+showSupplier(id){ closeModal(); go('suppliers'); $('sup-'+id)?.scrollIntoView({block:'center'}) },
+track(){
+  form('تتبع عرض سعر', [['ref','رقم المرجع','text'],['phone','رقم الهاتف','tel']], async f=>{
+    const ref=latin(f.get('ref')).replace(/\s/g,''), phone=latin(f.get('phone')).replace(/\s/g,'');
+    let x=null;
+    if(REMOTE){
+      try{ const r=await rpc('water_track',{p_ref:ref, p_phone:phone}); if(r.error) return toast(r.error); x=r }
+      catch(e){ return toast('تعذّر الاتصال بالخادم. حاول لاحقاً.') }
+    } else x=findOffer(ref, phone);
+    if(!x || !x.status) return toast('لا يوجد عرض بهذا الرقم المرجعي والهاتف');
+    onSubmit=null;
+    modal('حالة العرض', h`<p>رقم المرجع: <span class="num">${refNo(ref)}</span></p><p>${x.school}<br>المبلغ الشهري: ${money(x.price)}<br>تاريخ التقديم: ${x.at}</p><p>${tag(...OFFER_STATUS[x.status])}</p>`);
+  }, 'تتبع');
+},
 primary(){ kind()==='school' ? A.newComplaint() : isAdmin() ? A.newRfq() : kind()==='supplier' ? go('rfqs') : go('complaints') },
 bell(){
   const al=alerts();
@@ -744,6 +923,10 @@ quick(){
   modal('إضافة سريعة', h`<div class="acts">${list.map(([l,a])=>btn(l,a,'',''))}</div>`);
 },
 account(){ modal('حسابي', h`<p><b>${roleName()}</b><br><span class="mut">${TYPE[kind()]}</span></p>${btn('تسجيل الخروج','logout','','')}`) },
+font(step){ size = step==='0' ? 1 : Math.min(SIZES.length-1, Math.max(0, size + +step)); pref('water-size', size); applyView(); if(role && page==='dash') drawChart() },
+contrast(){ pref('water-contrast', pref('water-contrast')==='high' ? '' : 'high'); applyView() },
+/* تُعاد الصفحة بعد تغيير اللغة، والجلسة محفوظة */
+lang(){ pref('water-lang', LANG==='en' ? 'ar' : 'en'); location.reload() },
 theme(){
   const t=document.documentElement, dark = t.dataset.theme ? t.dataset.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches;
   t.dataset.theme = dark?'light':'dark';
@@ -788,7 +971,7 @@ viewSchool(id){
   <h3>البلاغات</h3>${table(['التاريخ','النوع','الحالة'], of('complaints').map(c=>[c.createdAt,c.type,tag(...C_STATUS[c.status])]))}
   <h3>الملاحظات</h3>${s.notes.length?s.notes.map(n=>h`<p>${n.text} <span class="mut">— ${n.at}</span></p>`):h`<p class="mut">لا توجد ملاحظات</p>`}${isStaff()?btn('إضافة ملاحظة','note',id):''}`);
 },
-note(id){ form('ملاحظة', [['text','الملاحظة','area']], f=>{ const t=f.get('text').trim(); if(!t) return toast('اكتب الملاحظة'); by('schools',id).notes.push({at:stamp(),text:t}); done('تمت الإضافة','ملاحظة على '+sName(id)) }) },
+note(id){ form('ملاحظة', [['text','الملاحظة','area']], f=>{ const t=f.get('text').trim(); if(!t) return toast('اكتب الملاحظة'); by('schools',id).notes.push({at:stamp(),text:t}); done('تمت الإضافة','ملاحظة على '+sName(id)) }, 'حفظ', '', ['text']) },
 
 editSupplier(id){
   supplierForm(id?'تعديل مورد':'إضافة مورد', by('suppliers',id) || {}, data=>{
@@ -800,50 +983,71 @@ editSupplier(id){
 delSchool(id){
   if(!isAdmin()) return;
   const of=l=>S[l].filter(x=>x.schoolId===id), k=of('contracts');
-  confirmDelete('حذف مدرسة', sName(id), [['عقود',k.length],['منها عقود سارية',k.filter(running).length],['بلاغات',of('complaints').length],['طلبات عروض أسعار',of('rfqs').length]], 'delSchoolYes', id);
+  confirmArchive('أرشفة مدرسة', sName(id), [['عقود',k.length],['منها عقود سارية',k.filter(running).length],['بلاغات',of('complaints').length],['طلبات عروض أسعار',of('rfqs').length]], 'delSchoolYes', id);
 },
 delSchoolYes(id){
   if(!isAdmin() || !by('schools',id)) return;
-  const name=sName(id);
-  ['contracts','complaints','rfqs'].forEach(l=>S[l]=S[l].filter(x=>x.schoolId!==id));
-  S.schools=S.schools.filter(s=>s.id!==id); delete S.codes['school:'+id];
-  done('حُذفت المدرسة', 'حذف مدرسة — '+name);
+  const name=sName(id), why='school:'+id;
+  by('schools',id).archivedAt=today();
+  moveOut('schools', s=>s.id===id, why);
+  ['contracts','complaints','rfqs'].forEach(l=>moveOut(l, x=>x.schoolId===id, why));
+  delete S.codes[why];
+  done('أُرشفت المدرسة', 'أرشفة مدرسة — '+name);
+},
+restoreSchool(id){
+  const s=archived('schools').find(x=>x.id===id); if(!isAdmin() || !s) return;
+  moveBack('schools', s); restoreLinked('school:'+id);
+  done('استُعيدت المدرسة: أنشئ لها رقم دخول جديداً', 'استعادة مدرسة — '+s.name);
 },
 delSupplier(id){
   if(!isAdmin()) return;
   const k=S.contracts.filter(c=>c.supplierId===id);
-  confirmDelete('حذف مورد', pName(id), [['عقود',k.length],['منها عقود سارية',k.filter(running).length],['عروض أسعار',S.rfqs.filter(r=>r.offers.some(o=>o.supplierId===id)).length]], 'delSupplierYes', id);
+  confirmArchive('أرشفة مورد', pName(id), [['عقود',k.length],['منها عقود سارية',k.filter(running).length],['عروض أسعار مفتوحة',S.rfqs.filter(r=>r.status==='open' && r.offers.some(o=>o.supplierId===id)).length]], 'delSupplierYes', id);
 },
 delSupplierYes(id){
   if(!isAdmin() || !by('suppliers',id)) return;
-  const name=pName(id);
-  S.contracts=S.contracts.filter(c=>c.supplierId!==id);
-  S.rfqs.forEach(r=>{ r.offers=r.offers.filter(o=>o.supplierId!==id); r.invited=r.invited.filter(x=>x!==id); if(r.winner===id) r.winner='' });
-  /* البلاغ يخص المدرسة فيبقى، دون ربطه بالمورد المحذوف */
-  S.complaints.forEach(c=>{ if(c.supplierId===id) c.supplierId='' });
-  S.suppliers=S.suppliers.filter(p=>p.id!==id); delete S.codes['supplier:'+id];
-  done('حُذف المورد', 'حذف مورد — '+name);
+  const name=pName(id), why='supplier:'+id, p=by('suppliers',id);
+  /* تُسحب عروضه ودعواته من الطلبات المفتوحة فقط، وتُحفظ معه لاستعادتها */
+  p.held = S.rfqs.filter(r=>r.status==='open' && (r.invited.includes(id) || r.offers.some(o=>o.supplierId===id)))
+    .map(r=>({rfq:r.id, invited:r.invited.includes(id), offer:r.offers.find(o=>o.supplierId===id)||null}));
+  S.rfqs.forEach(r=>{ if(r.status==='open'){ r.offers=r.offers.filter(o=>o.supplierId!==id); r.invited=r.invited.filter(x=>x!==id) } });
+  p.archivedAt=today();
+  moveOut('suppliers', x=>x.id===id, why);
+  moveOut('contracts', c=>c.supplierId===id, why);
+  delete S.codes[why];
+  done('أُرشف المورد', 'أرشفة مورد — '+name);
+},
+restoreSupplier(id){
+  const p=archived('suppliers').find(x=>x.id===id); if(!isAdmin() || !p) return;
+  (p.held||[]).forEach(x=>{
+    const r=rec('rfqs',x.rfq); if(!r || r.status!=='open') return;
+    if(x.invited && !r.invited.includes(id)) r.invited.push(id);
+    if(x.offer && !r.offers.some(o=>o.supplierId===id)) r.offers.push(x.offer);
+  });
+  moveBack('suppliers', p); restoreLinked('supplier:'+id);
+  done('استُعيد المورد: أنشئ له رقم دخول جديداً', 'استعادة مورد — '+p.name);
 },
 /* دخول المورد الجديد: يرى الطلبات المفتوحة فقط ويقدّم عرضه، دون رقم دخول */
 async guest(){
   if(REMOTE){ try{ const g=await rpc('water_guest_rfqs'); S={...seed(), rfqs:g.rfqs, schools:g.schools} }catch(e){ return modal('عروض الأسعار', h`<p>تعذّر الاتصال بالخادم. حاول لاحقاً.</p>`) } }
   const open=S.rfqs.filter(r=>r.status==='open' && r.deadline>=today());
   modal('عروض الأسعار — مورد جديد', h`<p class="mut">نموذج تجريبي: لا تُدخل بيانات حقيقية. اختر طلباً وقدّم عرضك.</p>
-  ${open.length ? open.map(r=>card(sName(r.schoolId), h`<p class="mut">ولاية ${by('schools',r.schoolId).wilayat||'—'} ·${num(r.liters)} لتر لكل توريد · مدة ${r.months} شهراً · آخر موعد ${r.deadline}</p>${btn('قدّم عرضك','guestOffer',r.id,'')}`)) : h`<p>لا توجد طلبات أسعار مفتوحة حالياً.</p>`}`);
+  ${open.length ? open.map(r=>card(sName(r.schoolId), h`<p class="mut">ولاية ${by('schools',r.schoolId).wilayat||'—'} · ${num(r.liters)} لتر لكل توريد · مدة ${r.months} شهراً · آخر موعد ${r.deadline}</p>${btn('قدّم عرضك','guestOffer',r.id,'')}`)) : h`<p>لا توجد طلبات أسعار مفتوحة حالياً.</p>`}`);
 },
 guestOffer(id){
   const r=by('rfqs',id);
-  form('عرض السعر — '+sName(r.schoolId), [['name','الاسم (كما في البطاقة الشخصية)'],['civil','رقم البطاقة الشخصية','tel'],['phone','رقم الهاتف','tel'],['address','العنوان (الولاية / القرية)'],['plate','رقم تسجيل الصهريج'],['capacity','سعة الصهريج (لتر)','number',5000],['price','المبلغ الشهري المطلوب (ر.ع)','number'],['note','ملاحظات']], f=>{
+  form('عرض السعر — '+sName(r.schoolId), [['consent','أوافق على جمع بياناتي ومعالجتها كما في إشعار الخصوصية','consent'],['name','الاسم (كما في البطاقة الشخصية)'],['civil','رقم البطاقة الشخصية','tel'],['phone','رقم الهاتف','tel'],['address','العنوان (الولاية / القرية)'],['plate','رقم تسجيل الصهريج'],['capacity','سعة الصهريج (لتر)','number',5000],['price','المبلغ الشهري المطلوب (ر.ع)','number'],['note','ملاحظات']], f=>{
     const d=Object.fromEntries(f), civil=latin(d.civil).replace(/\s/g,''), phone=latin(d.phone).replace(/\s/g,'');
+    if(!d.consent) return toast('يلزم الموافقة على إشعار الخصوصية');
     if(!d.name.trim()) return toast('اكتب الاسم');
     if(!/^\d{5,12}$/.test(civil)) return toast('رقم البطاقة الشخصية أرقام فقط (5 إلى 12)');
     if(!/^\d{8}$/.test(phone)) return toast('رقم الهاتف 8 أرقام');
     if(!(+d.price>0)) return toast('أدخل مبلغاً أكبر من صفر');
     if(r.status!=='open' || r.deadline<today()) return toast('انتهى استقبال العروض لهذا الطلب');
     if(r.offers.some(o=>(o.guest?.civil || by('suppliers',o.supplierId)?.civil)===civil)) return toast('سبق تقديم عرض بهذه البطاقة على هذا الطلب');
-    const guest={name:d.name.trim(), civil, phone, address:d.address.trim(), plate:d.plate.trim(), capacity:+d.capacity};
-    const sent = ref => { onSubmit=null; modal('تم استلام عرضك', h`<p>رقم المرجع: <span class="num">${ref.toUpperCase()}</span></p><p class="mut">سيتواصل معك مدير النظام على رقم هاتفك.</p>`) };
-    if(REMOTE) return rpc('water_guest_offer',{p_rfq:id, p_offer:{...guest, price:latin(d.price), note:d.note}})
+    const guest={name:d.name.trim(), civil, phone, address:d.address.trim(), plate:d.plate.trim(), capacity:+d.capacity, consentAt:today()};
+    const sent = ref => { onSubmit=null; modal('تم استلام عرضك', h`<p>رقم المرجع: <span class="num">${refNo(ref)}</span></p><p class="mut">احتفظ به لتتابع عرضك من «تتبع عرض سعر». وسيتواصل معك مدير النظام على رقم هاتفك.</p>`) };
+    if(REMOTE) return rpc('water_guest_offer',{p_rfq:id, p_offer:{...guest, consent:'yes', price:latin(d.price), note:d.note}})
       .then(x=>x.error ? toast(x.error) : sent(x.ref)).catch(()=>toast('تعذّر الإرسال. حاول لاحقاً.'));
     const gid=uid('g');
     r.offers.push({supplierId:gid, guest, price:+d.price, capacity:+d.capacity, note:d.note, at:today()});
@@ -856,7 +1060,7 @@ addGuest(key){
   supplierForm('إضافة المورد الجديد', o.guest, data=>{
     const nid=uid('p');
     S.suppliers.push({id:nid, docs:[], ...data});
-    o.supplierId=nid; delete o.guest; r.invited.push(nid);
+    o.ref=o.supplierId; o.refPhone=o.guest.phone; o.supplierId=nid; delete o.guest; r.invited.push(nid);
     done('أُضيف المورد: يمكنك الآن اعتماد عرضه', 'إضافة مورد من عرض سعر — '+data.name);
   });
 },
@@ -881,7 +1085,7 @@ offer(id){
   const r=by('rfqs',id), o=r.offers.find(x=>x.supplierId===me())||{};
   form('عرض السعر — '+sName(r.schoolId), [['price','المبلغ الشهري المطلوب (ر.ع)','number',o.price],['capacity','سعة الصهريج (لتر)','number',o.capacity??by('suppliers',me()).capacity],['note','ملاحظات','text',o.note]], f=>{
     if(!(+f.get('price')>0)) return toast('أدخل سعراً أكبر من صفر');
-    r.offers = r.offers.filter(x=>x.supplierId!==me()).concat({supplierId:me(), price:+f.get('price'), capacity:+f.get('capacity'), note:f.get('note'), at:today()});
+    r.offers = r.offers.filter(x=>x.supplierId!==me()).concat({...(o.ref && {ref:o.ref, refPhone:o.refPhone}), supplierId:me(), price:+f.get('price'), capacity:+f.get('capacity'), note:f.get('note'), at:today()});
     done('تم إرسال عرضك', 'تقديم عرض سعر — '+sName(r.schoolId));
   }, 'إرسال العرض');
 },
@@ -912,12 +1116,13 @@ editContract(id){
   });
 },
 viewContract(id){
-  const c=by('contracts',id);
-  modal('العقد '+c.no, h`${supComplete(by('suppliers',c.supplierId))||!isAdmin()?'':h`<p>${tag('بيانات المورد ناقصة: أكملها من صفحة الموردين','warn')}</p>`}
+  /* العقد المؤرشف للعرض والطباعة فقط */
+  const c=rec('contracts',id), live=!!by('contracts',id);
+  modal('العقد '+c.no, h`${!live?h`<p>${tag('عقد مؤرشف','warn')}</p>`:''}${supComplete(rec('suppliers',c.supplierId))||!isAdmin()||!live?'':h`<p>${tag('بيانات المورد ناقصة: أكملها من صفحة الموردين','warn')}</p>`}
   ${usesCustom(c)&&isAdmin()?h`<p>${c.custom.base===contractAuto(c).s?tag('صيغة معدّلة يدوياً','info'):tag('تغيّرت بيانات العقد بعد تعديل الصيغة: راجع النص أو استعد الأصلية','warn')}</p>`:''}${contractBody(c)}
   <p>${c.file ? h`النسخة الموقعة: ${c.file.name} ${c.file.data?btn('تنزيل','getFile',id,'sm alt'):''}` : h`<span class="mut">لم تُرفع نسخة موقعة بعد.</span>`}</p>
   <h3>السجل</h3>${c.history.map(x=>h`<p class="mut">${x.at} — ${x.text}</p>`)}
-  <div class="acts">${btn('طباعة / PDF','printContract',id,'')}${isAdmin()?btn('تعديل الصيغة','editText',id,'alt'):''}</div>`);
+  <div class="acts">${btn('طباعة / PDF','printContract',id,'')}${isAdmin()&&live?btn('تعديل الصيغة','editText',id,'alt'):''}</div>`);
 },
 editText(id){
   const c=by('contracts',id);
@@ -937,8 +1142,8 @@ resetText(id){
   const c=by('contracts',id); delete c.custom; c.history.push({at:today(),text:'استعادة الصيغة الأصلية'});
   audit('استعادة صيغة العقد '+c.no); save(); A.viewContract(id); toast('استُعيدت الصيغة الأصلية');
 },
-getFile(id){ const f=by('contracts',id).file; fetch(f.data).then(r=>r.blob()).then(b=>saveFile(f.name,b)).catch(()=>toast('تعذّر تنزيل الملف')) },
-printContract(id){ const c=by('contracts',id); printDoc('عقد توريد مياه '+c.no, contractBody(c), false) },
+getFile(id){ const f=rec('contracts',id).file; fetch(f.data).then(r=>r.blob()).then(b=>saveFile(f.name,b)).catch(()=>toast('تعذّر تنزيل الملف')) },
+printContract(id){ const c=rec('contracts',id); printDoc('عقد توريد مياه '+c.no, contractBody(c), false) },
 activate(id){
   const c=by('contracts',id); c.status='active'; c.history.push({at:today(),text:'اعتماد العقد'});
   if(c.renews){ const old=by('contracts',c.renews); if(old && old.end<today()) old.status='ended' }
@@ -957,14 +1162,20 @@ newComplaint(){
     const d=Object.fromEntries(f), dirty=d.type==='اشتباه بتلوث المياه';
     d.details=d.details.trim();
     if(!d.schoolId) return toast('أضف مدرسة أولاً');
-    const c=activeContract(d.schoolId);
-    S.complaints.push({id:uid('b'), ...d, priority:dirty?'طارئ':d.priority, supplierId:c?c.supplierId:'', createdAt:stamp(), status:'new', reply:'', action:'', health:dirty?{source:'',plate:'',sample:'',lab:'pending',precautions:''}:null, log:[{at:stamp(),text:'تقديم البلاغ'}]});
-    done(dirty?'سُجّل كحالة طارئة':'تم إرسال البلاغ', 'بلاغ جديد — '+sName(d.schoolId));
+    const c=activeContract(d.schoolId), id=uid('b');
+    S.complaints.push({id, ...d, priority:dirty?'طارئ':d.priority, supplierId:c?c.supplierId:'', createdAt:stamp(), status:'new', reply:'', action:'', health:dirty?{source:'',plate:'',sample:'',lab:'pending',precautions:''}:null, log:[{at:stamp(),text:'تقديم البلاغ'}]});
+    /* لا يُعرض الرقم المرجعي إلا بعد نجاح الحفظ */
+    done(dirty?'سُجّل كحالة طارئة':'تم إرسال البلاغ', 'بلاغ جديد — '+sName(d.schoolId)).then(ok=>{
+      if(ok && role) modal('استُلم بلاغك', h`<p>رقم المرجع: <span class="num">${refNo(id)}</span></p><p class="mut">تابع حالته من صفحة «البلاغات والشكاوى».</p>${btn('عرض البلاغ','viewComplaint',id,'')}`);
+    });
   }, 'إرسال البلاغ');
 },
 viewComplaint(id){
   const c=by('complaints',id), x=c.health, open=c.status!=='closed';
-  modal(c.type, h`<p>${sName(c.schoolId)} · المورد: ${pName(c.supplierId)}<br>${tag(c.priority,c.priority==='طارئ'?'crit':'')} ${tag(...C_STATUS[c.status])}</p>
+  const at = Object.keys(C_STATUS).indexOf(c.status);
+  modal(c.type, h`<p class="mut">رقم المرجع: <span class="num">${refNo(c.id)}</span></p>
+  <ol class="steps" aria-label="حالة البلاغ">${Object.entries(C_STATUS).map(([k,[l]],i)=>h`<li class="${i<=at?'on':''}" ${new Raw(k===c.status?'aria-current="step"':'')}>${l}</li>`)}</ol>
+  <p>${sName(c.schoolId)} · المورد: ${pName(c.supplierId)}<br>${tag(c.priority,c.priority==='طارئ'?'crit':'')} ${tag(...C_STATUS[c.status])}</p>
   <p>${c.details||'—'}</p><p><b>رد المورد:</b> ${c.reply||'—'}<br><b>الإجراء التصحيحي:</b> ${c.action||'—'}</p>
   ${x?h`<h3>المسار الصحي</h3><p>مصدر المياه: ${x.source||'—'}<br>الصهريج: ${x.plate||'—'}<br>أخذ العينة: ${x.sample||'—'}<br>نتيجة المختبر: ${tag(LAB[x.lab],x.lab==='ok'?'good':x.lab==='bad'?'crit':'warn')}<br>الإجراءات الاحترازية: ${x.precautions||'—'}</p>`:''}
   <h3>السجل</h3>${c.log.map(l=>h`<p class="mut">${l.at} — ${l.text}</p>`)}
@@ -974,8 +1185,8 @@ viewComplaint(id){
    <a class="btn sm alt" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('بلاغ: '+c.type+' — '+sName(c.schoolId)+'. '+c.details)}">واتساب</a>
   </div>`);
 },
-reply(id){ const c=by('complaints',id); form('رد المورد', [['text','الرد','area',c.reply]], f=>{ const t=f.get('text').trim(); if(!t) return toast('اكتب الرد'); c.reply=t; if(c.status==='new') c.status='contacted'; c.log.push({at:stamp(),text:'رد المورد: '+t}); done('تم تسجيل الرد','رد على بلاغ — '+sName(c.schoolId)) }) },
-fix(id){ const c=by('complaints',id); form('الإجراء التصحيحي', [['text','الإجراء المتخذ','area',c.action]], f=>{ const t=f.get('text').trim(); if(!t) return toast('اكتب الإجراء'); c.action=t; c.status='action'; c.log.push({at:stamp(),text:'إجراء تصحيحي: '+t}); done('تم تسجيل الإجراء','إجراء على بلاغ — '+sName(c.schoolId)) }) },
+reply(id){ const c=by('complaints',id); form('رد المورد', [['text','الرد','area',c.reply]], f=>{ const t=f.get('text').trim(); if(!t) return toast('اكتب الرد'); c.reply=t; if(c.status==='new') c.status='contacted'; c.log.push({at:stamp(),text:'رد المورد: '+t}); done('تم تسجيل الرد','رد على بلاغ — '+sName(c.schoolId)) }, 'حفظ', '', ['text']) },
+fix(id){ const c=by('complaints',id); form('الإجراء التصحيحي', [['text','الإجراء المتخذ','area',c.action]], f=>{ const t=f.get('text').trim(); if(!t) return toast('اكتب الإجراء'); c.action=t; c.status='action'; c.log.push({at:stamp(),text:'إجراء تصحيحي: '+t}); done('تم تسجيل الإجراء','إجراء على بلاغ — '+sName(c.schoolId)) }, 'حفظ', '', ['text']) },
 health(id){
   const c=by('complaints',id), x=c.health;
   form('العينات والفحص المخبري', [['source','مصدر المياه','text',x.source],['plate','رقم الصهريج المعني','text',x.plate||by('suppliers',c.supplierId)?.plate||''],['sample','تاريخ أخذ العينة','date',x.sample||today()],['lab','نتيجة المختبر','select',x.lab,Object.entries(LAB)],['precautions','الإجراءات الاحترازية','area',x.precautions]], f=>{
@@ -993,7 +1204,7 @@ closeC(id){
 csv(){
   const [heads,rows]=REPORTS[report].run();
   const cell=v=>{ let s=String(v??''); if(typeof v!=='number' && /^[=+\-@\t]/.test(s)) s="'"+s; return '"'+s.replace(/"/g,'""')+'"' };
-  saveFile(`report-${report}-${today()}.csv`, '\ufeff'+[heads,...rows].map(r=>r.map(cell).join(',')).join('\r\n'));
+  saveFile(`report-${report}-${today()}.csv`, '\ufeff'+[heads,...rows].map(r=>r.map(v=>cell(typeof v==='string'?tr(v):v)).join(',')).join('\r\n'));
 },
 printReport(){ const [heads,rows]=REPORTS[report].run(); printDoc(REPORTS[report].name, h`<p>الفترة: ${from} إلى ${to}</p>${table(heads,rows)}`) },
 editDays(){ form('أيام التنبيه', [['days','الأيام (مفصولة بفواصل)','text',S.alertDays.join(', ')]], f=>{ const l=f.get('days').split(/[,،\s]+/).map(Number).filter(n=>n>0); if(!l.length) return toast('أدخل أرقاماً صحيحة'); S.alertDays=l.sort((a,b)=>b-a); done('تم الحفظ','تعديل أيام التنبيه') }) },
@@ -1009,7 +1220,8 @@ function render(){
   const open = mine(S.complaints).filter(c=>c.status!=='closed').length;
   $('nav').innerHTML = val(PAGES.filter(p=>allowed().includes(p[0])).map(([p,,ic])=>h`<button class="${p===page?'on':''}" data-act="go" data-id="${p}" ${new Raw(p===page?'aria-current="page"':'')}>${icon(ic)}<span>${pageTitle(p)}</span>${p==='complaints'&&open?h`<em>${open}</em>`:''}</button>`));
   $('title').textContent = page==='dash' ? 'توريد المياه' : pageTitle(page);
-  $('hello').textContent = `مرحباً، ${roleName()} · ` + new Date().toLocaleDateString('ar-OM-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  setTitle(pageTitle(page));
+  $('hello').textContent = `مرحباً، ${roleName()} · ` + new Date().toLocaleDateString(LANG==='en'?'en-GB':'ar-OM-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   const n = alerts().length;
   $('bellN').textContent = n; $('bellN').hidden = !n;
   $('mainAct').innerHTML = val(h`${icon(kind()==='school'?'alert':'tag')}<span>${kind()==='school'?'تقديم بلاغ':isAdmin()?'طلب عرض سعر':kind()==='supplier'?'عروض الأسعار':'البلاغات'}</span>`);
@@ -1075,14 +1287,21 @@ function start(data){
   page = data?.page || (V[location.hash.slice(1)] ? location.hash.slice(1) : 'dash');
   if(REMOTE){
     try{ token=sessionStorage.getItem(TKEY)||'' }catch(e){}
-    if(r && token) return pull().then(()=>{ role=r; show() }).catch(()=>{ role=''; show() });
+    if(r && token && !expired()) return pull().then(()=>{ role=r; show() }).catch(()=>{ role=''; show() });
     role='';
-  } else role = accounts().includes(r) && S.codes[r] ? r : '';
+  } else role = accounts().includes(r) && S.codes[r] && !expired() ? r : '';
   show();
+}
+/* إعادة تحميل الصفحة بعد مدة الخمول لا تُبقي الجلسة */
+function expired(){
+  let t=0; try{ t=+sessionStorage.getItem(IKEY)||0 }catch(e){}
+  if(t && Date.now()-t >= IDLE_MIN*6e4) return true;
+  stillHere(); return false;
 }
 /* عند العودة للصفحة تُجلب آخر البيانات */
 addEventListener('focus', ()=>{ if(REMOTE && role && !dlg.open) queue=queue.then(pull).then(render).catch(()=>{}) });
 window.claude?.hot?.snapshot?.(()=>({page}));
+startLang();
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);
 </script>
 </body>
