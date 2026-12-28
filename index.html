@@ -356,6 +356,9 @@ function save(){
 const uid = p => p + (++S.seq);
 const by = (list, id) => S[list].find(x=>x.id===id);
 const sName = id => by('schools',id)?.name || '—';
+/* عرض الحقول الاختيارية الفارغة */
+const opt = n => n===''||n==null ? '—' : num(n);
+const place = s => [s.region,s.wilayat].filter(Boolean).join(' / ') || '—';
 const pName = id => by('suppliers',id)?.name || S.rfqs.flatMap(r=>r.offers).find(o=>o.supplierId===id)?.guest?.name || '—';
 /* بيانات عقد افتراضية لموردي التجربة، وتحويل الأسعار المحفوظة قديماً إلى مبالغ شهرية */
 function upgrade(){
@@ -405,7 +408,7 @@ const usesCustom = c => !!c.custom && (c.custom.org||'m')===ORG.id;
 const contractBody = c => usesCustom(c) ? new Raw(cleanDoc(c.custom.html)) : contractAuto(c);
 function contractAuto(c){
   const s=by('schools',c.schoolId), p=by('suppliers',c.supplierId), f=k=>p[k]||'....................', signed=c.signed||c.start;
-  const area='بالمديرية العامة للتعليم بمحافظة '+s.region;
+  const area='بالمديرية العامة للتعليم بمحافظة '+(s.region||'....................');
   const body = h`<p>إنه في يوم ${new Date(signed+'T12:00:00').toLocaleDateString('ar-OM',{weekday:'long'})} الموافق ${dmy(signed)} م تم الاتفاق بين كل من:</p>
   <p>1. طرف أول: ${ORG.name} – دائرة المنشآت التعليمية والخدمات ${area} ويمثلها في توقيع هذا العقد مدير دائرة المنشآت التعليمية والخدمات حسب الصلاحية المالية وفق القرار ${S.decision} م.</p>
   <p>2. طرف ثاني: <b>${p.name}</b> وبياناته كالآتي:<br>
@@ -533,14 +536,14 @@ schools(){
   const list = kind()==='school' ? [by('schools',me())] : S.schools;
   return card('', h`${isAdmin()?h`<p>${btn('+ إضافة مدرسة','editSchool','','')}</p>`:''}
   ${table(['المدرسة','الرقم','الولاية','الاحتياج اليومي','المورد الحالي',''], list.map(s=>{const c=activeContract(s.id);return [
-    s.name, s.no, s.region+' / '+s.wilayat, num(s.need)+' لتر', c?pName(c.supplierId):tag('بلا عقد ساري','serious'),
+    s.name, s.no||'—', place(s), opt(s.need)+' لتر',c?pName(c.supplierId):tag('بلا عقد ساري','serious'),
     h`<span class="acts">${btn('الملف','viewSchool',s.id)}${isAdmin()?h`${btn('تعديل','editSchool',s.id,'sm alt')}${btn(S.codes['school:'+s.id]?'رقم الدخول':'إنشاء رقم دخول','codeOf','school:'+s.id,'sm alt')}`:''}</span>`]}))}`);
 },
 
 suppliers(){
   const list = kind()==='supplier' ? [by('suppliers',me())] : S.suppliers;
   return h`${isAdmin()?h`<p>${btn('+ إضافة مورد','editSupplier','','')}</p>`:''}<div class="cols">${list.map(p=>card(p.name, h`
-   <p class="mut">${p.phone} · ${p.address||'—'}<br>صهريج ${p.plate} · سعة ${num(p.capacity)} لتر</p>
+   <p class="mut">${p.phone||'—'} · ${p.address||'—'}<br>صهريج ${p.plate||'—'} · سعة ${opt(p.capacity)} لتر</p>
    ${isAdmin()||kind()==='supplier'?h`<p class="mut">بطاقة ${p.civil||'—'} · سجل ${p.cr||'—'}<br>${p.bank||'—'} / ${p.branch||'—'} · حساب ${p.account||'—'} · مستفيد ${p.benef||'—'}</p>${supComplete(p)?'':h`<p>${tag('بيانات العقد ناقصة','warn')}</p>`}`:''}
    <p>تقييم الأداء: ${scoreTag(score(p.id))}</p>
    ${table(['المستند','ينتهي في','الحالة'], p.docs.map(x=>{const n=daysTo(x.expiry);return [x.type+(x.file?' (مرفق)':''),x.expiry,n<0?tag('منتهي','crit'):n<=30?tag('يقترب','warn'):tag('ساري','good')]}))}
@@ -668,8 +671,8 @@ dlg.addEventListener('cancel', e=>{ if($('docEdit')) e.preventDefault() });
 let onSubmit = null;
 function modal(title, body){ $('dlgT').textContent=title; $('dlgB').innerHTML=val(body); if(!dlg.open) dlg.showModal() }
 const closeModal = () => { onSubmit=null; if(dlg.open) dlg.close() };
-/* field: [name, label, type, value, options] */
-function form(title, fields, submit, label='حفظ', intro=''){
+/* field: [name, label, type, value, options] — need: أسماء الحقول المطلوبة، وغيرها اختياري */
+function form(title, fields, submit, label='حفظ', intro='', need){
   onSubmit = submit;
   modal(title, h`${intro?h`<p class="mut">${intro}</p>`:''}<form class="form">${fields.map(([n,l,t='text',v='',o])=>{
     const sel = x => new Raw(x?'selected':'');
@@ -677,7 +680,7 @@ function form(title, fields, submit, label='حفظ', intro=''){
     if(t==='checks') return h`<div class="checks"><span class="mut">${l}</span>${o.map(([k,x])=>h`<label><input type="checkbox" name="${n}" value="${k}" ${new Raw((v||[]).includes(k)?'checked':'')}> ${x}</label>`)}</div>`;
     if(t==='area') return h`<label class="wide">${l}<textarea name="${n}" rows="3">${v}</textarea></label>`;
     if(t==='file') return h`<label>${l}<input type="file" name="${n}" accept="${o||'application/pdf,image/*'}"></label>`;
-    return h`<label>${l}<input name="${n}" type="${t}" value="${v}" ${new Raw(t==='number'?'step="any" min="0"':'')} ${new Raw(/note|cr/.test(n)?'':'required')}></label>`;
+    return h`<label>${l}<input name="${n}" type="${t}" value="${v}" ${new Raw(t==='number'?'step="any" min="0"':'')} ${new Raw((need ? need.includes(n) : !/note|cr/.test(n)) ? 'required' : '')}></label>`;
   })}<div style="grid-column:1/-1"><button class="btn">${label}</button></div></form>`);
 }
 const readFile = f => new Promise(res=>{ if(!f||!f.size) return res(null); if(f.size>900*1024){ toast('الملف أكبر من 900KB: سيُحفظ اسمه فقط في النسخة التجريبية'); return res({name:f.name,data:''}) } const r=new FileReader(); r.onload=()=>res({name:f.name,data:r.result}); r.onerror=()=>res(null); r.readAsDataURL(f) });
@@ -708,14 +711,17 @@ function supplierForm(title, p, saveData){
     ['bank','البنك','text',p.bank],['branch','الفرع','text',p.branch],['account','رقم الحساب البنكي','tel',p.account],['benef','رقم المستفيد','tel',p.benef],
     ['cr','السجل التجاري (إن وجد)','text',p.cr],['plate','رقم تسجيل الصهريج','text',p.plate],['capacity','سعة الصهريج (لتر)','number',p.capacity]], f=>{
     const d=Object.fromEntries(f);
+    d.name=d.name.trim();
+    if(!d.name) return toast('اكتب اسم المورد');
     ['civil','phone','account','benef'].forEach(k=>d[k]=latin(d[k]).replace(/\s/g,''));
-    if(!/^\d{5,12}$/.test(d.civil)) return toast('رقم البطاقة الشخصية أرقام فقط (5 إلى 12)');
-    if(!/^\d{8}$/.test(d.phone)) return toast('رقم الهاتف 8 أرقام');
-    if(!/^\d{6,24}$/.test(d.account)) return toast('رقم الحساب البنكي أرقام فقط');
-    if(!/^\d+$/.test(d.benef)) return toast('رقم المستفيد أرقام فقط');
-    d.capacity=+d.capacity;
+    /* الحقل الفارغ مقبول، والمكتوب يُتحقق من صيغته */
+    if(d.civil && !/^\d{5,12}$/.test(d.civil)) return toast('رقم البطاقة الشخصية أرقام فقط (5 إلى 12)');
+    if(d.phone && !/^\d{8}$/.test(d.phone)) return toast('رقم الهاتف 8 أرقام');
+    if(d.account && !/^\d{6,24}$/.test(d.account)) return toast('رقم الحساب البنكي أرقام فقط');
+    if(d.benef && !/^\d+$/.test(d.benef)) return toast('رقم المستفيد أرقام فقط');
+    d.capacity = d.capacity==='' ? '' : +d.capacity;
     saveData(d);
-  });
+  }, 'حفظ', 'اسم المورد وحده مطلوب، ويمكن إكمال الباقي لاحقاً.', ['name']);
 }
 
 /* ---------- الإجراءات ---------- */
@@ -758,16 +764,18 @@ editSchool(id){
   const s = by('schools',id) || {};
   form(id?'تعديل مدرسة':'إضافة مدرسة', [['name','اسم المدرسة','text',s.name],['no','رقم المدرسة','text',s.no],['region','المحافظة / المنطقة','text',s.region],['wilayat','الولاية','text',s.wilayat],
     ['principal','مدير المدرسة','text',s.principal],['phone','رقم التواصل','tel',s.phone],['need','الاحتياج اليومي (لتر)','number',s.need],['students','عدد الطلاب','number',s.students],['classes','عدد الفصول','number',s.classes],['tank','سعة الخزانات (لتر)','number',s.tank],
-    ['lat','خط العرض','number',s.lat??23.6],['lng','خط الطول','number',s.lng??58.4]], f=>{
-    const data = Object.fromEntries(f); ['need','students','classes','tank','lat','lng'].forEach(k=>data[k]=+data[k]);
+    ['lat','خط العرض','number',s.lat],['lng','خط الطول','number',s.lng]], f=>{
+    const data = Object.fromEntries(f); ['need','students','classes','tank','lat','lng'].forEach(k=>data[k] = data[k]==='' ? '' : +data[k]);
+    data.name=data.name.trim();
+    if(!data.name) return toast('اكتب اسم المدرسة');
     if(id) Object.assign(by('schools',id), data); else S.schools.push({id:uid('s'), notes:[], ...data});
     done(id?'تم حفظ المدرسة':'أُضيفت المدرسة: أنشئ لها رقم دخول', (id?'تعديل ':'إضافة ')+data.name);
-  });
+  }, 'حفظ', 'اسم المدرسة وحده مطلوب، ويمكن إكمال الباقي لاحقاً.', ['name']);
 },
 viewSchool(id){
   const s=by('schools',id), of=l=>S[l].filter(x=>x.schoolId===id);
-  modal(s.name, h`<p>رقم ${s.no} · ${s.region} / ${s.wilayat} · المدير ${s.principal} (${s.phone})<br>${num(s.students)} طالباً · ${s.classes} فصلاً · الاحتياج ${num(s.need)} لتر يومياً · سعة الخزانات ${num(s.tank)} لتر</p>
-  <p><a class="btn sm alt" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${+s.lat},${+s.lng}">الموقع على الخريطة</a></p>
+  modal(s.name, h`<p>رقم ${s.no||'—'} · ${place(s)} · المدير ${s.principal||'—'}${s.phone?' ('+s.phone+')':''}<br>${opt(s.students)} طالباً · ${opt(s.classes)} فصلاً · الاحتياج ${opt(s.need)} لتر يومياً · سعة الخزانات ${opt(s.tank)} لتر</p>
+  ${s.lat&&s.lng?h`<p><a class="btn sm alt" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${+s.lat},${+s.lng}">الموقع على الخريطة</a></p>`:''}
   <h3>العقود</h3>${table(['العقد','المورد','إلى','الحالة'], of('contracts').map(c=>[c.no,pName(c.supplierId),c.end,c.status==='active'?expiryTag(c.end):tag(...K_STATUS[c.status])]))}
   <h3>البلاغات</h3>${table(['التاريخ','النوع','الحالة'], of('complaints').map(c=>[c.createdAt,c.type,tag(...C_STATUS[c.status])]))}
   <h3>الملاحظات</h3>${s.notes.length?s.notes.map(n=>h`<p>${n.text} <span class="mut">— ${n.at}</span></p>`):h`<p class="mut">لا توجد ملاحظات</p>`}${isStaff()?btn('إضافة ملاحظة','note',id):''}`);
@@ -785,7 +793,7 @@ async guest(){
   if(REMOTE){ try{ const g=await rpc('water_guest_rfqs'); S={...seed(), rfqs:g.rfqs, schools:g.schools} }catch(e){ return modal('عروض الأسعار', h`<p>تعذّر الاتصال بالخادم. حاول لاحقاً.</p>`) } }
   const open=S.rfqs.filter(r=>r.status==='open' && r.deadline>=today());
   modal('عروض الأسعار — مورد جديد', h`<p class="mut">نموذج تجريبي: لا تُدخل بيانات حقيقية. اختر طلباً وقدّم عرضك.</p>
-  ${open.length ? open.map(r=>card(sName(r.schoolId), h`<p class="mut">ولاية ${by('schools',r.schoolId).wilayat} · ${num(r.liters)} لتر لكل توريد · مدة ${r.months} شهراً · آخر موعد ${r.deadline}</p>${btn('قدّم عرضك','guestOffer',r.id,'')}`)) : h`<p>لا توجد طلبات أسعار مفتوحة حالياً.</p>`}`);
+  ${open.length ? open.map(r=>card(sName(r.schoolId), h`<p class="mut">ولاية ${by('schools',r.schoolId).wilayat||'—'} ·${num(r.liters)} لتر لكل توريد · مدة ${r.months} شهراً · آخر موعد ${r.deadline}</p>${btn('قدّم عرضك','guestOffer',r.id,'')}`)) : h`<p>لا توجد طلبات أسعار مفتوحة حالياً.</p>`}`);
 },
 guestOffer(id){
   const r=by('rfqs',id);
@@ -909,9 +917,10 @@ renew(id){
 
 newComplaint(){
   const types=['تأخر المورد عن التوريد','عدم وصول المياه','اشتباه بتلوث المياه','مشكلة في جودة المياه','مشكلة أخرى'];
-  form('تقديم بلاغ', [['schoolId','اسم المدرسة','select','',kind()==='school'?[[me(),sName(me())]]:opts('schools')],['type','نوع البلاغ','select','',types.map(x=>[x,x])],['priority','درجة الأولوية','select','عادي',['عادي','عاجل','طارئ'].map(x=>[x,x])],['details','تفاصيل البلاغ','area']], f=>{
+  form('تقديم بلاغ', [['schoolId','اسم المدرسة','select','',kind()==='school'?[[me(),sName(me())]]:opts('schools')],['type','نوع البلاغ','select','',types.map(x=>[x,x])],['priority','درجة الأولوية','select','عادي',['عادي','عاجل','طارئ'].map(x=>[x,x])],['details','تفاصيل البلاغ (اختياري)','area']], f=>{
     const d=Object.fromEntries(f), dirty=d.type==='اشتباه بتلوث المياه';
-    if(!d.details.trim()) return toast('اكتب تفاصيل البلاغ');
+    d.details=d.details.trim();
+    if(!d.schoolId) return toast('أضف مدرسة أولاً');
     const c=activeContract(d.schoolId);
     S.complaints.push({id:uid('b'), ...d, priority:dirty?'طارئ':d.priority, supplierId:c?c.supplierId:'', createdAt:stamp(), status:'new', reply:'', action:'', health:dirty?{source:'',plate:'',sample:'',lab:'pending',precautions:''}:null, log:[{at:stamp(),text:'تقديم البلاغ'}]});
     done(dirty?'سُجّل كحالة طارئة':'تم إرسال البلاغ', 'بلاغ جديد — '+sName(d.schoolId));
@@ -920,7 +929,7 @@ newComplaint(){
 viewComplaint(id){
   const c=by('complaints',id), x=c.health, open=c.status!=='closed';
   modal(c.type, h`<p>${sName(c.schoolId)} · المورد: ${pName(c.supplierId)}<br>${tag(c.priority,c.priority==='طارئ'?'crit':'')} ${tag(...C_STATUS[c.status])}</p>
-  <p>${c.details}</p><p><b>رد المورد:</b> ${c.reply||'—'}<br><b>الإجراء التصحيحي:</b> ${c.action||'—'}</p>
+  <p>${c.details||'—'}</p><p><b>رد المورد:</b> ${c.reply||'—'}<br><b>الإجراء التصحيحي:</b> ${c.action||'—'}</p>
   ${x?h`<h3>المسار الصحي</h3><p>مصدر المياه: ${x.source||'—'}<br>الصهريج: ${x.plate||'—'}<br>أخذ العينة: ${x.sample||'—'}<br>نتيجة المختبر: ${tag(LAB[x.lab],x.lab==='ok'?'good':x.lab==='bad'?'crit':'warn')}<br>الإجراءات الاحترازية: ${x.precautions||'—'}</p>`:''}
   <h3>السجل</h3>${c.log.map(l=>h`<p class="mut">${l.at} — ${l.text}</p>`)}
   <div class="acts">
@@ -970,7 +979,7 @@ function render(){
   $('mainAct').innerHTML = val(h`${icon(kind()==='school'?'alert':'tag')}<span>${kind()==='school'?'تقديم بلاغ':isAdmin()?'طلب عرض سعر':kind()==='supplier'?'عروض الأسعار':'البلاغات'}</span>`);
   $('mainAct').setAttribute('aria-label', $('mainAct').textContent);
   $('quickBtn').hidden = !(isAdmin() || kind()==='school');
-  const regions = [...new Set(S.schools.map(s=>s.region))];
+  const regions = [...new Set(S.schools.map(s=>s.region).filter(Boolean))];
   $('filters').innerHTML = page!=='dash' ? '' : val(h`${isStaff()?h`<select id="fReg" aria-label="المنطقة"><option value="all">كل المحافظات</option>${regions.map(r=>h`<option value="${r}" ${new Raw(r===region?'selected':'')}>${r}</option>`)}</select>`:''}
     <select id="fPer" aria-label="الفترة">${[30,90].map(d=>h`<option value="${d}" ${new Raw(d===period?'selected':'')}>تصفية: آخر ${d} يوماً</option>`)}</select>`);
   $('view').innerHTML = val(V[page]());
